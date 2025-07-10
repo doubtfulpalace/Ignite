@@ -6,6 +6,7 @@
 //
 
 /// A protocol for customizing the layout of `ArticlePreview`.
+@MainActor
 public protocol ArticlePreviewStyle {
     func body(content: Article) -> any HTML
 }
