@@ -9,6 +9,13 @@ import Foundation
 
 /// Embeds a custom URL, such as YouTube or Vimeo.
 public struct Embed: HTML, LazyLoadable {
+
+    // Enough permissions for users to accomplish common
+    // tasks safely.
+    public static let defaultAllowPermissions = """
+    accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share
+    """
+
     /// Determines what kind of Spotify embed we have.
     public enum SpotifyContentType: String {
         /// Creates interactive item for a single Spotify track
@@ -33,29 +40,37 @@ public struct Embed: HTML, LazyLoadable {
 
     /// Whether this HTML belongs to the framework.
     public var isPrimitive: Bool { true }
+    
+    var items: HTMLCollection
 
     /// The URL we're embedding inside our page.
     let url: String
 
-    /// A title that describes this content.
-    let title: String
-
+    private var iframeAttributes: CoreAttributes
+        
     /// Creates a new `Embed` instance from the titl and URL provided.
     /// - Parameters:
     ///   - title: A title suitable for screenreaders.
     ///   - url: The URL to embed on your page.
-    public init(title: String, url: URL) {
-        self.url = url.absoluteString
-        self.title = title
+    public init(title: String, url: URL, @HTMLBuilder items: () -> some HTML) {
+        self.init(title: title, url: url.absoluteString, items: items)
     }
 
     /// Creates a new `Embed` instance from the title and URL provided.
     /// - Parameters:
     ///   - title: A title suitable for screen readers.
     ///   - url: The URL to embed on your page.
-    public init(title: String, url: String) {
+    public init(title: String, url: String, @HTMLBuilder items: () -> some HTML) {
         self.url = url
-        self.title = title
+        self.items = HTMLCollection(items)
+        // Populate IFrame attributes with values that all embeds
+        // have in common. Embeds that require additional embeds (e.g. Bandcamp)
+        // can add them after initialization.
+        iframeAttributes = CoreAttributes()
+        iframeAttributes.append(customAttributes:
+            Attribute(name: "title", value: title),
+            Attribute(name: "allow", value: Self.defaultAllowPermissions)
+        )
     }
 
     /// Creates a new `Embed` instance from the title and Vimeo ID provided.
@@ -64,8 +79,7 @@ public struct Embed: HTML, LazyLoadable {
     ///   - title: A title suitable for screen readers.
     public init(vimeoID: Int, title: String) {
         if let test = URL(string: "https://player.vimeo.com/video/\(vimeoID)") {
-            self.url = test.absoluteString
-            self.title = String(title)
+            self.init(title: title, url: test) {}
         } else {
             fatalError("Failed to create Vimeo URL from video ID: \(vimeoID).")
         }
@@ -77,11 +91,44 @@ public struct Embed: HTML, LazyLoadable {
     ///   - title: A title suitable for screen readers.
     public init(youTubeID: String, title: String) {
         if let test = URL(string: "https://www.youtube-nocookie.com/embed/\(youTubeID)") {
-            self.url = test.absoluteString
-            self.title = title
+            self.init(title: title, url: test) {}
         } else {
             fatalError("Failed to create YouTube URL from video ID: \(youTubeID).")
         }
+    }
+
+    public init(bandcampID: String, bandcampPage: URL, albumArtist: String, albumTitle: String) {
+        let embedURLString = """
+        https://bandcamp.com/EmbeddedPlayer/album=\
+        \(bandcampID)/size=large/bgcol=ffffff/linkcol=0687f5\
+        /tracklist=false/artwork=small/transparent=true/
+        """
+        guard let test = URL(string: embedURLString) else {
+            fatalError("Failed to create Bandcamp embed URL from Bandcamp ID: \(bandcampID)")
+        }
+        let title = "\(albumTitle) by \(albumArtist)"
+        self.init(title: title, url: test) {
+            Link(title, target: bandcampPage)
+        }
+        iframeAttributes.append(styles:
+            .init(Property.border.rawValue, value: "0"),
+            .init(Property.width.rawValue, value: "100%"),
+            .init(Property.height.rawValue, value: "120px")
+        )
+        iframeAttributes.append(customAttributes: Attribute("seamless"))
+    }
+
+    public init(internetArchiveID: String, title: String) {
+        guard let test = URL(string: "https://archive.org/embed/\(internetArchiveID)&amp;playlist=1") else {
+            fatalError("Failed to create Internet Archive URL from ID: \(internetArchiveID).")
+        }
+        self.init(title: title, url: test) {}
+        iframeAttributes.append(styles:
+            .init(Property.border.rawValue, value: "0"),
+            .init(Property.width.rawValue, value: "min(60vw, 400px)"),
+            .init(Property.height.rawValue, value: "100%")
+        )
+        iframeAttributes.append(customAttributes: Attribute("allowfullscreen"))
     }
 
     /// Creates a new `Embed` instance from the title and Spotify ID provided.
@@ -95,8 +142,7 @@ public struct Embed: HTML, LazyLoadable {
         if let test = URL(
             string: "https://open.spotify.com/embed/\(type.rawValue)/\(spotifyID)?utm_source=generator&theme=\(theme)"
         ) {
-            self.url = test.absoluteString
-            self.title = title
+            self.init(title: title, url: test) {}
         } else {
             fatalError("Failed to create Spotify URL from ID: \(spotifyID).")
         }
@@ -105,11 +151,6 @@ public struct Embed: HTML, LazyLoadable {
     /// Renders this element using publishing context passed in.
     /// - Returns: The HTML for this element.
     public func markup() -> Markup {
-        // Enough permissions for users to accomplish common
-        // tasks safely.
-        let allowPermissions = """
-            accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share
-            """
 
         if attributes.classes.contains("ratio") == false {
             publishingContext.addWarning("""
@@ -117,11 +158,59 @@ public struct Embed: HTML, LazyLoadable {
             It is recommended to use aspectRatio() so it can scale automatically.
             """)
         }
-
+        
         return Section {
-             #"<iframe src="\#(url)" title="\#(title)" allow="\#(allowPermissions)"></iframe>"#
+            IFrame(url: url) { items }
+            .attributes(iframeAttributes)
         }
         .attributes(attributes)
         .markup()
+    }
+}
+
+extension Embed {
+    private struct IFrame: HTML, LazyLoadable {
+
+        static let defaultPermissions = """
+            accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share
+            """
+    
+        /// The content and behavior of this HTML.
+        var body: some HTML { self }
+
+        /// The standard set of control attributes for HTML elements.
+        var attributes = CoreAttributes()
+
+        /// Whether this HTML belongs to the framework.
+        var isPrimitive: Bool { true }
+
+        /// The URL we're embedding inside the frame.
+        var url: String
+    
+        /// The child elements contained in the stack.
+        private var items: HTMLCollection
+
+        /// Renders this element using publishing context passed in.
+        /// - Returns: The HTML for this element.
+        func markup() -> Markup {
+
+            var fullAttributes = CoreAttributes()
+            fullAttributes.append(customAttributes: Attribute(name: "src", value: url))
+            fullAttributes.merge(attributes)
+
+            let contentHTML = items.markupString()
+
+            return Markup(
+                "<iframe\(fullAttributes)>\(contentHTML)</iframe>"
+            )
+        }
+
+        init(
+            url: String,
+            @HTMLBuilder items: () -> some HTML
+        ) {
+            self.url = url
+            self.items = HTMLCollection(items)
+        }
     }
 }
