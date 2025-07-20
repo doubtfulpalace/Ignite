@@ -46,12 +46,16 @@ struct FeedGenerator {
         content
             .prefix(feedConfig.contentCount)
             .map { item in
+                var imageData = ""
+                if feedConfig.includeArticleImages, let imagePath = item.image {
+                    imageData = "<![CDATA[img src=\"\(imagePath)\"]]>"
+                }
                 var itemXML = """
                 <item>\
                 <guid isPermaLink="true">\(item.path(in: site))</guid>\
                 <title>\(item.title)</title>\
                 <link>\(item.path(in: site))</link>\
-                <description><![CDATA[\(item.description)]]></description>\
+                <description>\(imageData)<![CDATA[\(item.description)]]></description>\
                 <pubDate>\(item.date.asRFC822(timeZone: site.timeZone))</pubDate>
                 """
 
@@ -68,7 +72,7 @@ struct FeedGenerator {
                 if feedConfig.mode == .full {
                     itemXML += """
                     <content:encoded>\
-                    <![CDATA[\(item.text.makingAbsoluteLinks(relativeTo: site.url))]]>\
+                    \(imageData)<![CDATA[\(item.text.makingAbsoluteLinks(relativeTo: site.url))]]>\
                     </content:encoded>
                     """
                 }

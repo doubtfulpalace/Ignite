@@ -57,6 +57,9 @@ public struct FeedConfiguration: Sendable {
     /// feed readers.
     var image: FeedImage?
 
+    // Whether to include article images.
+    var includeArticleImages: Bool
+        
     /// A safe default feed configuration: 20 items, description only, path at /feed.rss.
     static let `default` = FeedConfiguration(mode: .descriptionOnly, contentCount: 20, path: "/feed.rss")
 
@@ -68,11 +71,13 @@ public struct FeedConfiguration: Sendable {
     ///   - path: The path where the RSS feed should be accessible, default to /feed.rss
     ///   - image: An optional image used to customize your feed's
     ///   appearance in feed readers.
-    public init?(mode: ContentMode, contentCount: Int, path: String = "/feed.rss", image: FeedImage? = nil) {
+    public init?(mode: ContentMode, contentCount: Int, path: String = "/feed.rss",
+        image: FeedImage? = nil, includeArticleImages: Bool = false) {
         guard contentCount > 0 else { return nil }
         self.mode = mode
         self.contentCount = contentCount
         self.path = path
         self.image = image
+        self.includeArticleImages = includeArticleImages
     }
 }
