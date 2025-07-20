@@ -70,9 +70,15 @@ struct FeedGenerator {
                 }
 
                 if feedConfig.mode == .full {
+                    var articleImage = ""
+                    if feedConfig.includeArticleImages, let imagePath = item.image {
+                        articleImage = Section {
+                            Image(imagePath.makingAbsoluteLinks(relativeTo: site.url))
+                        }.markupString()
+                    }
                     itemXML += """
                     <content:encoded>\
-                    \(imageData)<![CDATA[\(item.text.makingAbsoluteLinks(relativeTo: site.url))]]>\
+                    <![CDATA[\(articleImage)\(item.text.makingAbsoluteLinks(relativeTo: site.url))]]>\
                     </content:encoded>
                     """
                 }
