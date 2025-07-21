@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension String {
+public extension String {
     /// Converts links and image sources from relative links to absolute.
     /// - Parameter url: The base URL, which is usually your web domain.
     /// - Returns: The adjusted string, where all relative links are absolute.
