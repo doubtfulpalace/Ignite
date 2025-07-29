@@ -75,8 +75,13 @@ struct FeedGenerator {
                 if feedConfig.mode == .full {
                     var articleImage = ""
                     if feedConfig.includeArticleImages, let imagePath = item.image {
+                        guard !item.imageDescription.isEmpty else {
+                            fatalError("Feed image must have alt text")
+                        }
                         articleImage = Section {
-                            Image(imagePath.makingAbsoluteLinks(relativeTo: site.url))
+                            Image(
+                                imagePath.makingAbsoluteLinks(relativeTo: site.url),
+                                description: item.imageDescription)
                         }.markupString()
                     }
                     itemXML += """
