@@ -48,7 +48,10 @@ struct FeedGenerator {
             .map { item in
                 var imageData = ""
                 if feedConfig.includeArticleImages, let imagePath = item.image {
-                    imageData = "<![CDATA[img src=\"\(imagePath)\"]]>"
+                    guard !item.imageDescription.isEmpty else {
+                        fatalError("Feed image must have alt text")
+                    }
+                    imageData = "<![CDATA[img src=\"\(imagePath)\" alt=\"\(item.imageDescription)\"]]>"
                 }
                 var itemXML = """
                 <item>\
