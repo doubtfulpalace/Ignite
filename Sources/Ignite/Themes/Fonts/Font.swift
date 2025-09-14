@@ -10,7 +10,7 @@ public typealias FontVariant = Font.Variant
 /// A type that represents a font configuration including style, size, and weight
 public struct Font: Hashable, Equatable, Sendable {
     /// The name of the font family, if using a custom font.
-    let name: String?
+    public let name: String?
 
     /// An array of font sources defining where the font files can be found.
     let sources: [FontSource]
