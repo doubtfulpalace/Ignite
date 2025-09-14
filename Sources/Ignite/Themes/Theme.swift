@@ -100,6 +100,9 @@ public protocol Theme: Sendable {
 
     /// Custom font family for headings
     var headingFont: Font { get }
+    
+    /// Additional fonts that can be used in .font-family styles
+    var additionalFonts: [Font] { get }
 
     /// Font weight for headings
     var headingFontWeight: FontWeight { get }

@@ -112,7 +112,7 @@ extension PublishingContext {
         var rules: OrderedSet<String> = []
 
         let themeFontRules: OrderedSet = OrderedSet(themes.flatMap { theme in
-            let themeFonts = [theme.monospaceFont, theme.font, theme.headingFont]
+            let themeFonts = [theme.monospaceFont, theme.font, theme.headingFont] + theme.additionalFonts
             return fontRules(for: themeFonts)
         })
 

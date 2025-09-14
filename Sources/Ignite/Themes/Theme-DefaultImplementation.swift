@@ -135,6 +135,9 @@ public extension Theme {
     var headingFontWeight: FontWeight { .default }
     var headingLineSpacing: LengthUnit { .default }
 
+    // Additional Fonts
+    var additionalFonts: [Font] { [] }
+    
     // Bottom Margins
     var headingBottomMargin: LengthUnit { .default }
     var paragraphBottomMargin: LengthUnit { .default }
