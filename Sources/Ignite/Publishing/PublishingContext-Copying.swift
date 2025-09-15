@@ -48,6 +48,7 @@ extension PublishingContext {
                 )
             }
         } catch {
+            print(error)
             fatalError(.failedToCopySiteResource("Assets"))
         }
     }
