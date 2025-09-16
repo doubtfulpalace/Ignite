@@ -135,7 +135,7 @@ public struct Carousel: HTML {
             }
             .class("carousel-inner")
 
-            if items.count > 0 {
+            if items.count > 1 {
                 Button {
                     Span()
                         .class("carousel-control-prev-icon")
