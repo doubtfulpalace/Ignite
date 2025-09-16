@@ -65,6 +65,7 @@ public struct Slide: HTML {
         Section {
             if let slideBackground = background {
                 Image(slideBackground, description: "")
+                    .resizable()
                     .class("d-block", "w-100")
                     .style(
                         .init(.height, value: "100%"),
