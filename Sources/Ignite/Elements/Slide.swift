@@ -87,7 +87,7 @@ public struct Slide: HTML {
 
     /// Used during rendering to assign this carousel slide to a particular parent,
     /// so our open paging behavior works correctly.
-    func asSplash() -> some HTML {
+    public func asSplash() -> some HTML {
         Section {
             if let slideBackground = background {
                 Image(slideBackground, description: "")
