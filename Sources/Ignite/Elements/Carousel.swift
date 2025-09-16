@@ -113,18 +113,20 @@ public struct Carousel: HTML {
     /// - Returns: The HTML for this element.
     public func markup() -> Markup {
         Section {
-            Section {
-                ForEach(0 ..< items.count) { index in
-                    Button()
-                        .data("bs-target", "#\(carouselID)")
-                        .data("bs-slide-to", String(index))
-                        .class(index == 0 ? "active" : nil)
-                        .aria(.current, index == 0 ? "true" : nil)
-                        .aria(.label, "Slide \(index + 1)")
+            if items.count > 1 {
+                Section {
+                    ForEach(0 ..< items.count) { index in
+                        Button()
+                            .data("bs-target", "#\(carouselID)")
+                            .data("bs-slide-to", String(index))
+                            .class(index == 0 ? "active" : nil)
+                            .aria(.current, index == 0 ? "true" : nil)
+                            .aria(.label, "Slide \(index + 1)")
+                    }
                 }
+                .class("carousel-indicators")
             }
-            .class("carousel-indicators")
-
+            
             Section {
                 ForEach(items.enumerated()) { index, item in
                     item.assigned(at: index)
@@ -133,29 +135,31 @@ public struct Carousel: HTML {
             }
             .class("carousel-inner")
 
-            Button {
-                Span()
-                    .class("carousel-control-prev-icon")
-                    .aria(.hidden, "true")
+            if items.count > 0 {
+                Button {
+                    Span()
+                        .class("carousel-control-prev-icon")
+                        .aria(.hidden, "true")
 
-                Span("Previous")
-                    .class("visually-hidden")
+                    Span("Previous")
+                        .class("visually-hidden")
+                }
+                .class("carousel-control-prev")
+                .data("bs-target", "#\(carouselID)")
+                .data("bs-slide", "prev")
+
+                Button {
+                    Span()
+                        .class("carousel-control-next-icon")
+                        .aria(.hidden, "true")
+
+                    Span("Next")
+                        .class("visually-hidden")
+                }
+                .class("carousel-control-next")
+                .data("bs-target", "#\(carouselID)")
+                .data("bs-slide", "next")
             }
-            .class("carousel-control-prev")
-            .data("bs-target", "#\(carouselID)")
-            .data("bs-slide", "prev")
-
-            Button {
-                Span()
-                    .class("carousel-control-next-icon")
-                    .aria(.hidden, "true")
-
-                Span("Next")
-                    .class("visually-hidden")
-            }
-            .class("carousel-control-next")
-            .data("bs-target", "#\(carouselID)")
-            .data("bs-slide", "next")
         }
         .attributes(attributes)
         .id(carouselID)
