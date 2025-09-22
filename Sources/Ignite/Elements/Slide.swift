@@ -86,31 +86,6 @@ public struct Slide: HTML {
         .style(.backgroundColor, "black")
     }
 
-    /// Used during rendering to assign this carousel slide to a particular parent,
-    /// so our open paging behavior works correctly.
-    public func asSplash() -> some HTML {
-        Section {
-            if let slideBackground = background {
-                Image(slideBackground, description: "")
-                    .class("d-block", "w-100")
-                    .style(
-                        .init(.height, value: "100%"),
-                        .init(.objectFit, value: "cover"),
-                        .init(.opacity, value: backgroundOpacity.formatted(.nonLocalizedDecimal))
-                    )
-            }
-
-            Section {
-                Section(items)
-                    .class("carousel-caption")
-            }
-            .class("container")
-        }
-        .attributes(attributes)
-        .class("carousel-item")
-        .class("active")
-        .style(.backgroundColor, "black")
-    }
 
     /// Renders this element using publishing context passed in.
     /// - Returns: The HTML for this element.
